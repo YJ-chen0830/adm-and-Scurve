@@ -15,7 +15,7 @@
 <meta name="twitter:title" content="進度網狀圖 | 工程計算中心">
 <meta name="twitter:description" content="箭頭圖法（ADM）網狀圖自動計算 ES/EF/LS/LF，同步產生桿狀圖與 S 曲線，支援貼上匯入工項與 PDF 輸出。">
 <meta name="twitter:image" content="https://yj-chen0830.github.io/engineering-hub/og-image.png">
-<script src="https://yj-chen0830.github.io/jrh-core/jrh-core.js?v=3" defer></script>
+<script src="https://yj-chen0830.github.io/jrh-core/jrh-core.js?v=4" defer></script>
 <style>
 :root{--navy:#0b1f3a;--navy2:#13284a;--gold:#c9a14a;--gold2:#e0bf6e;
   --bg:#f0ede6;--ink:#1c2530;--line:#d8d2c2;--red:#c00;--green:#1a6e35;--blue:#2255aa;}
@@ -2474,6 +2474,74 @@ window.addEventListener('afterprint', function(){
     window._printPages=null;
   }
 });
+
+/* ════════════════════════════════════════════════════════
+   專案儲存（jrh-core「💾 儲存專案」／切換已存專案／?proj=）
+   作業清單、契約工項、實際與估驗進度、拖曳固定過的節點位置，
+   以及本工具的設定欄位，都不是 pj-* 欄位；原本儲存專案只存到工程
+   名稱，畫好的網圖全部沒存。這裡交給 jrh-core 一起存進專案。
+════════════════════════════════════════════════════════ */
+var ADM_SAVE_FIELDS=['p-num','today-day','start-date','zoom-mode','adm-mode','periods'];
+function admNum(v,d){v=+v;return isFinite(v)?v:d;}
+function admStr(v){return v==null?'':String(v);}
+window.jrhProjectState={
+  get:function(){
+    var f={};
+    ADM_SAVE_FIELDS.forEach(function(id){var el=document.getElementById(id);if(el)f[id]=el.value;});
+    var ck=document.getElementById('adm-scurve');
+    var pos={};
+    Object.keys(nm).forEach(function(id){
+      var n=nm[id];
+      if(n&&n._fixed&&isFinite(n.x)&&isFinite(n.y))pos[id]={x:Math.round(n.x),y:Math.round(n.y)};
+    });
+    return {
+      v:1,
+      acts:acts.map(function(a){return{f:admNum(a.f,1),t:admNum(a.t,2),d:admNum(a.d,0),w:admNum(a.w,0),n:admStr(a.n)};}),
+      cItems:cItems.map(function(c){return{n:admStr(c.n),s:admNum(c.s,0),d:admNum(c.d,1),w:admNum(c.w,0)};}),
+      actual:actualData.map(function(v){return v==null?null:admNum(v,null);}),
+      estim:estimData.map(function(v){return v==null?null:admNum(v,null);}),
+      pos:pos,
+      fields:f,
+      scurve:!!(ck&&ck.checked)
+    };
+  },
+  set:function(st){
+    if(!st||typeof st!=='object')return;
+    var na=Array.isArray(st.acts)?st.acts.filter(function(a){return a&&typeof a==='object';}).map(function(a){
+      return{f:admNum(a.f,1),t:admNum(a.t,2),d:admNum(a.d,0),w:admNum(a.w,0),n:admStr(a.n)};
+    }):[];
+    if(!na.length)return;   /* 資料不完整就不動目前畫面，避免把網圖清空 */
+    acts=na;
+    cItems=Array.isArray(st.cItems)?st.cItems.filter(function(c){return c&&typeof c==='object';}).map(function(c){
+      return{n:admStr(c.n),s:admNum(c.s,0),d:admNum(c.d,1),w:admNum(c.w,0)};
+    }):[];
+    function series(a){return Array.isArray(a)?a.map(function(v){return(v==null||v==='')?null:admNum(v,null);}):[];}
+    actualData=series(st.actual);
+    estimData=series(st.estim);
+    var f=(st.fields&&typeof st.fields==='object')?st.fields:{};
+    ADM_SAVE_FIELDS.forEach(function(id){
+      if(f[id]===undefined)return;
+      var el=document.getElementById(id);if(!el)return;
+      el.value=admStr(f[id]);
+      try{localStorage.setItem('jrh_adm_'+id,el.value);}catch(e){}
+    });
+    var ck=document.getElementById('adm-scurve');
+    if(ck&&st.scurve!==undefined){
+      ck.checked=!!st.scurve;
+      try{localStorage.setItem('jrh_adm_scurve_on',ck.checked?'1':'');}catch(e){}
+    }
+    /* 先放回拖曳固定過的節點，calculate() 會沿用這些位置，其餘節點照常自動排版 */
+    nm={};_chain=[];
+    var pos=(st.pos&&typeof st.pos==='object')?st.pos:{};
+    Object.keys(pos).forEach(function(id){
+      var p=pos[id];
+      if(p&&isFinite(+p.x)&&isFinite(+p.y))nm[id]={id:+id,x:+p.x,y:+p.y,_fixed:true};
+    });
+    renderCItems();
+    renderActs();
+    calculate();
+  }
+};
 
 /* ════════════════════════════════════════════════════════
    INIT
