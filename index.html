@@ -3098,8 +3098,8 @@ function pdmNotionCsvText(){
   var pj=(pdmEl('pj-name')&&pdmEl('pj-name').value||'').trim();
   var ver=(pdmEl('pdm-vname').value||'').trim()||('版本 '+pdmIso(new Date()));
   function md(d){var m=d.getUTCMonth()+1,dd=d.getUTCDate();return(m<10?'0':'')+m+'/'+(dd<10?'0':'')+dd+'/'+d.getUTCFullYear();}
-  var L=[['作業','代號','工程','版本','工期','前置','開始','完成','浮時','要徑','比重%']];
-  pdmLast.rows.forEach(function(x){L.push([x.code+' '+x.name,x.code,pj,ver,x.d,x.pred,md(x.startDate),md(x.finishDate),x.TF,x.crit?'Yes':'No',x.w.toFixed(2)]);});
+  var L=[['作業','代號','工程','版本','工期','前置','開始','完成','浮時','要徑','比重%','現行']];
+  pdmLast.rows.forEach(function(x){L.push([x.code+' '+x.name,x.code,pj,ver,x.d,x.pred,md(x.startDate),md(x.finishDate),x.TF,x.crit?'Yes':'No',x.w.toFixed(2),'Yes']);});
   return L.map(function(r){return r.map(function(v){v=String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}).join(',');}).join('\r\n');
 }
 function pdmNotionCsv(){
@@ -3107,7 +3107,7 @@ function pdmNotionCsv(){
   var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([pdmNotionCsvText()],{type:'text/csv;charset=utf-8'}));
   a.download='Notion排程_'+pdmIso(new Date())+'.csv';document.body.appendChild(a);a.click();
   setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);
-  pdmEl('pdm-msg').innerHTML='<span style="color:#1a6e35">✔ 已下載 Notion 用 CSV。到 Notion 資料庫右上角「⋯」→「Merge with CSV」匯入；每次匯入請用新的版本名稱（會新增列，不會覆蓋舊的）。</span>';
+  pdmEl('pdm-msg').innerHTML='<span style="color:#1a6e35">✔ 已下載 Notion 用 CSV。到 Notion 資料庫右上角「⋯」→「Merge with CSV」匯入；每次匯入請用新的版本名稱（會新增列，不會覆蓋舊的）；匯入後到「各版本」把同一工程舊版本的「現行」取消勾選。</span>';
 }
 function pdmCopyAdm(){
   if(!pdmLast)return;
