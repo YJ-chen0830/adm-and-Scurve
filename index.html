@@ -508,6 +508,7 @@ details.proc pre{margin:0;padding:10px 12px 14px;font-family:"Courier New",monos
           <button class="ibtn ok" onclick="pdmLoadAdm()">↧ 載入 ADM 網圖（可列印送審）</button>
           <button class="ibtn pdm-b" onclick="pdmCsv()">⬇ 下載排程表 CSV</button>
           <button class="ibtn pdm-b" onclick="pdmCopyAdm()">📋 複製 ADM 從到表</button>
+          <button class="ibtn pdm-b" onclick="pdmNotionCsv()" title="欄名對應 Notion 資料庫：作業、代號、工程、版本、工期、前置、開始、完成、浮時、要徑、比重%">⬇ Notion 用 CSV</button>
         </div>
         <div class="pdm-ver">
           <b>版本</b>
@@ -3089,6 +3090,24 @@ function pdmCsv(){
   var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
   a.download='排程結果_'+pdmIso(new Date())+'.csv';document.body.appendChild(a);a.click();
   setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);
+}
+/* Notion「Merge with CSV」用：欄名＝Notion 屬性名稱；不加 BOM（避免第一欄對不上）；
+   日期 MM/DD/YYYY；要徑 Yes/No。版本取「版本」欄輸入的名稱，沒填用今天日期。 */
+function pdmNotionCsvText(){
+  if(!pdmLast)return'';
+  var pj=(pdmEl('pj-name')&&pdmEl('pj-name').value||'').trim();
+  var ver=(pdmEl('pdm-vname').value||'').trim()||('版本 '+pdmIso(new Date()));
+  function md(d){var m=d.getUTCMonth()+1,dd=d.getUTCDate();return(m<10?'0':'')+m+'/'+(dd<10?'0':'')+dd+'/'+d.getUTCFullYear();}
+  var L=[['作業','代號','工程','版本','工期','前置','開始','完成','浮時','要徑','比重%']];
+  pdmLast.rows.forEach(function(x){L.push([x.code+' '+x.name,x.code,pj,ver,x.d,x.pred,md(x.startDate),md(x.finishDate),x.TF,x.crit?'Yes':'No',x.w.toFixed(2)]);});
+  return L.map(function(r){return r.map(function(v){v=String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}).join(',');}).join('\r\n');
+}
+function pdmNotionCsv(){
+  if(!pdmLast){pdmRun();if(!pdmLast)return;}
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([pdmNotionCsvText()],{type:'text/csv;charset=utf-8'}));
+  a.download='Notion排程_'+pdmIso(new Date())+'.csv';document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);
+  pdmEl('pdm-msg').innerHTML='<span style="color:#1a6e35">✔ 已下載 Notion 用 CSV。到 Notion 資料庫右上角「⋯」→「Merge with CSV」匯入；每次匯入請用新的版本名稱（會新增列，不會覆蓋舊的）。</span>';
 }
 function pdmCopyAdm(){
   if(!pdmLast)return;
