@@ -4,16 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ADM 網狀圖 + 桿狀圖 + S曲線（優化版）| 儒鴻結構</title>
-<meta name="description" content="箭頭圖法（ADM）網狀圖自動計算 ES/EF/LS/LF，同步產生桿狀圖與 S 曲線，支援貼上匯入工項與 PDF 輸出。">
+<meta name="description" content="填作業表與前置關係（FS／SS／FF＋間隔、工作天日曆），自動排程、找要徑並產生 ADM 網狀圖、桿狀圖與 S 曲線，可存版本比較、匯出與 PDF 輸出。">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="zh_TW">
 <meta property="og:title" content="進度網狀圖 | 工程計算中心">
-<meta property="og:description" content="箭頭圖法（ADM）網狀圖自動計算 ES/EF/LS/LF，同步產生桿狀圖與 S 曲線，支援貼上匯入工項與 PDF 輸出。">
+<meta property="og:description" content="填作業表與前置關係（FS／SS／FF＋間隔、工作天日曆），自動排程、找要徑並產生 ADM 網狀圖、桿狀圖與 S 曲線，可存版本比較、匯出與 PDF 輸出。">
 <meta property="og:url" content="https://yj-chen0830.github.io/adm-and-Scurve/">
 <meta property="og:image" content="https://yj-chen0830.github.io/engineering-hub/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="進度網狀圖 | 工程計算中心">
-<meta name="twitter:description" content="箭頭圖法（ADM）網狀圖自動計算 ES/EF/LS/LF，同步產生桿狀圖與 S 曲線，支援貼上匯入工項與 PDF 輸出。">
+<meta name="twitter:description" content="填作業表與前置關係（FS／SS／FF＋間隔、工作天日曆），自動排程、找要徑並產生 ADM 網狀圖、桿狀圖與 S 曲線，可存版本比較、匯出與 PDF 輸出。">
 <meta name="twitter:image" content="https://yj-chen0830.github.io/engineering-hub/og-image.png">
 <script src="https://yj-chen0830.github.io/jrh-core/jrh-core.js?v=4" defer></script>
 <style>
@@ -198,6 +198,56 @@ details.proc pre{margin:0;padding:10px 12px 14px;font-family:"Courier New",monos
     margin-top:4px;color:#555;
   }
 }
+/* 前置關係排程 */
+.pbox{background:#fff;border-radius:14px;padding:18px 20px;width:96%;max-width:1280px;max-height:94vh;overflow:auto;}
+.pdm-head{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.pdm-head h3{flex:1;font-size:16px;font-weight:700;color:var(--navy);}
+.pdm-x{flex:0 0 auto;padding:6px 12px;}
+.pdm-hint{font-size:11.5px;color:#555;line-height:1.75;background:#f7f4ee;padding:8px 10px;border-radius:6px;border-left:3px solid var(--gold);margin-bottom:10px;}
+.pdm-hint code{background:#fff;border:1px solid #e4dcc8;border-radius:3px;padding:0 4px;font-size:11px;}
+.pdm-grid{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:14px;}
+.pdm-grid>div{min-width:0;}
+#pdm-ta{width:100%;height:300px;font-family:monospace;font-size:11.5px;padding:8px;border:1px solid #ccc;border-radius:6px;resize:vertical;background:#fafaf8;white-space:pre;overflow:auto;tab-size:10;}
+#pdm-ta:focus,#pdm-hol:focus{outline:1.5px solid var(--gold);}
+.pdm-set{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;margin-top:8px;font-size:12px;}
+.pdm-set label{display:flex;flex-direction:column;gap:3px;font-size:11.5px;color:#555;}
+.pdm-set input[type=date],.pdm-set select{padding:5px 6px;border:1px solid #ccc;border-radius:5px;font-size:12px;background:#fff;}
+.pdm-chk{grid-column:1/3;display:flex;align-items:center;gap:12px;font-size:12px;color:#555;}
+.pdm-chk label{flex-direction:row;align-items:center;gap:4px;}
+.pdm-holl{grid-column:1/3;}
+#pdm-hol{width:100%;height:58px;font-family:monospace;font-size:11.5px;padding:6px;border:1px solid #ccc;border-radius:5px;resize:vertical;}
+#pdm-msg{font-size:12px;color:var(--red);line-height:1.6;min-height:4px;margin-bottom:4px;}
+#pdm-sum{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;}
+.pdm-k{background:#f4f1ea;border:1px solid #e6dfcf;border-radius:7px;padding:5px 10px;font-size:12px;}
+.pdm-k span{color:#777;margin-right:6px;}
+.pdm-k b{color:var(--navy);}
+.pdm-k em{font-style:normal;color:#888;font-size:11px;margin-left:4px;}
+.pdm-path{flex-basis:100%;}
+.pdm-path b{color:#a00;}
+#pdm-net{border:1px solid var(--line);border-radius:8px;overflow:auto;max-height:52vh;background:#fffdf8;max-width:100%;}
+#pdm-net svg{display:block;}
+.pdm-acts,.pdm-ver{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center;}
+.pdm-acts .ibtn,.pdm-ver .ibtn{flex:0 0 auto;padding:7px 12px;font-size:12.5px;}
+.pdm-b{background:var(--navy);color:#fff;}
+.pdm-ver{background:#f7f4ee;border-radius:8px;padding:7px 9px;font-size:12px;}
+.pdm-ver input,.pdm-ver select{padding:5px 7px;border:1px solid #ccc;border-radius:5px;font-size:12px;min-width:0;max-width:100%;}
+.pdm-ver input{flex:1 1 150px;}
+.pdm-ver select{flex:1 1 160px;}
+#pdm-tbl,#pdm-cmp{margin-top:8px;overflow-x:auto;max-width:100%;}
+.pdm-t{border-collapse:collapse;font-size:11.5px;width:100%;}
+.pdm-t th{background:var(--navy);color:#fff;padding:5px 6px;font-weight:600;white-space:nowrap;}
+.pdm-t td{border-bottom:1px solid #eee;padding:4px 6px;white-space:nowrap;}
+.pdm-t tr.crit td{color:#a00;}
+.pdm-t tr.add td{background:#eef7ec;}
+.pdm-t tr.del td{background:#fbeceb;color:#999;text-decoration:line-through;}
+.pdm-note{font-size:11px;color:#888;margin-top:4px;}
+.pdm-cmp-h{font-size:12.5px;margin-bottom:5px;color:var(--navy);}
+.tbtn.pdm{background:#f5d98b;color:var(--navy);}
+@media(max-width:960px){
+  .pdm-grid{grid-template-columns:minmax(0,1fr);}
+  .pbox{padding:12px;width:100%;max-height:100vh;border-radius:0;}
+  #pdm-ta{height:200px;}
+}
 </style>
 </head>
 <body data-tool="adm">
@@ -213,6 +263,7 @@ details.proc pre{margin:0;padding:10px 12px 14px;font-family:"Courier New",monos
   <h1>ADM + 桿狀圖 + S 曲線</h1>
   <small>儒鴻結構技師事務所 · <a href="https://yj-chen0830.github.io/engineering-hub/" style="color:inherit;text-decoration:underline;">返回工程計算中心</a></small>
   <div class="sp"></div>
+  <button class="tbtn pdm" onclick="openPdm()">📐 前置關係排程</button>
   <button class="tbtn s" onclick="resetLayout()">🔀 重置排版</button>
   <button class="tbtn g" onclick="openPro()">🖨 列印送審圖</button>
 </div>
@@ -252,6 +303,8 @@ details.proc pre{margin:0;padding:10px 12px 14px;font-family:"Courier New",monos
       <div style="font-size:11.5px;line-height:1.7;color:#888;margin-bottom:6px">
         比重%需合計100。天數=0為虛作業。節點可拖曳。
       </div>
+      <button class="abtn" style="width:100%;margin-bottom:6px;background:#c9a14a;color:#0b1f3a"
+        onclick="openPdm()">📐 用前置關係建立網圖（免編節點）</button>
       <button class="abtn" style="width:100%;margin-bottom:7px;background:#5a7a3a"
         onclick="openImport()">📋 貼上匯入工項</button>
       <div style="display:flex;align-items:center;gap:6px;margin-bottom:7px">
@@ -407,6 +460,67 @@ details.proc pre{margin:0;padding:10px 12px 14px;font-family:"Courier New",monos
     <div class="irow">
       <button class="ibtn ok" onclick="doImport()">✔ 確認匯入</button>
       <button class="ibtn cl" onclick="closeImport()">取消</button>
+    </div>
+  </div>
+</div>
+
+<!-- 前置關係排程 Modal -->
+<div class="modal" id="pdm-modal">
+  <div class="pbox">
+    <div class="pdm-head">
+      <h3>📐 前置關係排程：填作業表，網圖自動產生</h3>
+      <button class="ibtn cl pdm-x" onclick="closePdm()">✕ 關閉</button>
+    </div>
+    <div class="hint pdm-hint">
+      從 Excel 複製五欄貼上（Tab 分隔）：<b>代號　作業名稱　工期　前置　比重%或金額</b>。<b>不用編節點號碼，也不用畫虛作業。</b><br>
+      前置寫法：<code>A1</code>＝A1 完成後開始；<code>B1+4</code>＝B1 完成後隔 4 天；<code>B1SS+3</code>＝B1 開始 3 天後開始；<code>G1FF</code>＝與 G1 同時或之後完成。多個前置用「、」或逗號分隔。
+      比重欄可填％或金額（金額會自動換算）。改了作業表，下面的結果會自動重算。
+    </div>
+    <div class="pdm-grid">
+      <div class="pdm-in">
+        <textarea id="pdm-ta" spellcheck="false" placeholder="代號&#9;作業名稱&#9;工期&#9;前置&#9;金額&#10;A1&#9;第1段 鋼軌樁&#9;4&#9;&#9;400000&#10;B1&#9;第1段 底板＋牆身&#9;6&#9;A1&#9;1100000"></textarea>
+        <div class="pdm-set">
+          <label>開工日期<input type="date" id="pdm-start"></label>
+          <label>工期單位
+            <select id="pdm-unit" onchange="pdmUnitChange()">
+              <option value="wd">工作天（扣休息日與假日）</option>
+              <option value="cd">日曆天（每天都算）</option>
+            </select>
+          </label>
+          <div id="pdm-wdopt" class="pdm-chk">
+            休息日：<label><input type="checkbox" id="pdm-sun" checked>週日</label>
+            <label><input type="checkbox" id="pdm-sat">週六</label>
+          </div>
+          <label class="pdm-holl">假日（每行一筆，可寫 2027-02-04~2027-02-10）
+            <textarea id="pdm-hol" spellcheck="false" placeholder="2027-02-04~2027-02-10 春節"></textarea>
+          </label>
+        </div>
+        <div class="irow">
+          <button class="ibtn ok" onclick="pdmRun()">▶ 排程</button>
+          <button class="ibtn cl" onclick="pdmLoadExample()">載入範例</button>
+        </div>
+      </div>
+      <div class="pdm-out">
+        <div id="pdm-msg"></div>
+        <div id="pdm-sum"></div>
+        <div id="pdm-net"></div>
+        <div class="pdm-acts">
+          <button class="ibtn ok" onclick="pdmLoadAdm()">↧ 載入 ADM 網圖（可列印送審）</button>
+          <button class="ibtn pdm-b" onclick="pdmCsv()">⬇ 下載排程表 CSV</button>
+          <button class="ibtn pdm-b" onclick="pdmCopyAdm()">📋 複製 ADM 從到表</button>
+        </div>
+        <div class="pdm-ver">
+          <b>版本</b>
+          <input id="pdm-vname" placeholder="例：施工計畫送審版">
+          <button class="ibtn pdm-b" onclick="pdmSaveVersion()">💾 存成版本</button>
+          <select id="pdm-vsel"></select>
+          <button class="ibtn pdm-b" onclick="pdmCompare()">比較</button>
+          <button class="ibtn cl" onclick="pdmLoadVersion()">載回</button>
+          <button class="ibtn cl" onclick="pdmDelVersion()">刪除</button>
+        </div>
+        <div id="pdm-cmp"></div>
+        <div id="pdm-tbl"></div>
+      </div>
     </div>
   </div>
 </div>
@@ -2502,7 +2616,8 @@ window.jrhProjectState={
       estim:estimData.map(function(v){return v==null?null:admNum(v,null);}),
       pos:pos,
       fields:f,
-      scurve:!!(ck&&ck.checked)
+      scurve:!!(ck&&ck.checked),
+      pdm:pdmGetInput()
     };
   },
   set:function(st){
@@ -2510,6 +2625,7 @@ window.jrhProjectState={
     var na=Array.isArray(st.acts)?st.acts.filter(function(a){return a&&typeof a==='object';}).map(function(a){
       return{f:admNum(a.f,1),t:admNum(a.t,2),d:admNum(a.d,0),w:admNum(a.w,0),n:admStr(a.n)};
     }):[];
+    if(st.pdm&&typeof st.pdm==='object'){pdmSetInput(st.pdm);pdmStore();}
     if(!na.length)return;   /* 資料不完整就不動目前畫面，避免把網圖清空 */
     acts=na;
     cItems=Array.isArray(st.cItems)?st.cItems.filter(function(c){return c&&typeof c==='object';}).map(function(c){
@@ -2542,6 +2658,506 @@ window.jrhProjectState={
     calculate();
   }
 };
+
+/* ════════════════════════════════════════════════════════
+   前置關係排程（PDM）→ 自動產生 ADM 網圖
+   使用者只填「代號／名稱／工期／前置／比重或金額」，
+   不必編節點號碼與虛作業。排程、要徑、時標網圖在這裡算，
+   按「載入 ADM 網圖」後轉成從／到節點，交給下方原本的 ADM 引擎畫圖、列印。
+════════════════════════════════════════════════════════ */
+var PDM_KEY='jrh_adm_pdm_v1', PDM_VER_KEY='jrh_adm_pdm_versions_v1';
+var pdmLast=null;
+var PDM_EXAMPLE=[
+ ['代號','作業名稱','工期','前置','金額'],
+ ['P1','放樣及假設工程','3','','150000'],
+ ['P2','導排水及臨時擋土','4','P1','300000'],
+ ['A1','第1段 鋼軌樁','4','P2','400000'],
+ ['B1','第1段 底板＋牆身','6','A1','1100000'],
+ ['A2','第2段 鋼軌樁','4','A1','400000'],
+ ['B2','第2段 底板＋牆身','6','B1SS+3、A2','1100000'],
+ ['A3','第3段 鋼軌樁','4','A2','400000'],
+ ['B3','第3段 底板＋牆身','6','B2SS+3、A3','1100000'],
+ ['C1','第1段 頂版','3','B1+4','600000'],
+ ['C2','第2段 頂版','3','B2+4、C1','600000'],
+ ['C3','第3段 頂版','3','B3+4、C2','600000'],
+ ['D1','出水口','8','B3SS+3','900000'],
+ ['W1','改水路','2','C3、D1','200000'],
+ ['R1','CLSM回填＋拔樁','6','W1','1000000'],
+ ['R2','道路復舊','4','R1','500000'],
+ ['G1','護欄及雜項','5','R1SS+2','400000'],
+ ['F1','竣工清理','2','R2、G1FF','100000']
+].map(function(r){return r.join('\t');}).join('\n');
+var PDM_EXAMPLE_HOL='2027-02-04~2027-02-10 春節（範例，請改成實際假日）';
+
+function pdmEsc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function pdmEl(id){return document.getElementById(id);}
+function pdmIsoToDate(s){
+  var m=/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})$/.exec(String(s||'').trim());if(!m)return null;
+  var d=new Date(Date.UTC(+m[1],+m[2]-1,+m[3]));return isNaN(d.getTime())?null:d;
+}
+function pdmIso(d){var m=d.getUTCMonth()+1,dd=d.getUTCDate();return d.getUTCFullYear()+'-'+(m<10?'0':'')+m+'-'+(dd<10?'0':'')+dd;}
+function pdmShow(d){return d.getUTCFullYear()+'/'+(d.getUTCMonth()+1)+'/'+d.getUTCDate();}
+function pdmShort(d){return (d.getUTCMonth()+1)+'/'+d.getUTCDate();}
+function pdmAdd(d,n){return new Date(d.getTime()+n*86400000);}
+var PDM_WD='日一二三四五六';
+
+/* 假日：每行一個日期或「日期~日期」，後面可加註記 */
+function pdmParseHol(txt){
+  var set={},n=0,re=/(\d{4}[-\/.]\d{1,2}[-\/.]\d{1,2})(?:\s*[~～至到]\s*(\d{4}[-\/.]\d{1,2}[-\/.]\d{1,2}))?/g,m;
+  while((m=re.exec(txt||''))){
+    var a=pdmIsoToDate(m[1]),b=m[2]?pdmIsoToDate(m[2]):a;if(!a||!b)continue;
+    if(b<a){var t=a;a=b;b=t;}
+    for(var d=a,g=0;d<=b&&g<400;d=pdmAdd(d,1),g++){if(!set[pdmIso(d)]){set[pdmIso(d)]=1;n++;}}
+  }
+  return{set:set,n:n};
+}
+
+/* 工作日曆：第 i 個工作天 → 距開工日幾個日曆天 */
+function pdmCal(start,unit,off,hol){
+  var cache=[];
+  function work(o){
+    if(unit!=='wd')return true;
+    var d=pdmAdd(start,o);return !off[d.getUTCDay()]&&!hol[pdmIso(d)];
+  }
+  function cal(i){
+    if(i<0)return i;
+    while(cache.length<=i){
+      var o=cache.length?cache[cache.length-1]+1:0,g=0;
+      while(!work(o)&&g++<4000)o++;
+      cache.push(o);
+    }
+    return cache[i];
+  }
+  return{cal:cal,work:work};
+}
+
+/* 解析作業表 */
+function pdmParseRows(txt){
+  var lines=String(txt||'').split(/\r?\n/),rows=[],errs=[];
+  lines.forEach(function(line,li){
+    if(!line.trim())return;
+    var c=line.indexOf('\t')>=0?line.split('\t'):line.split(/\s*[|｜]\s*|\s{2,}/);
+    c=c.map(function(x){return String(x).trim().replace(/^["']|["']$/g,'');});
+    var code=c[0]||'',d=parseFloat(String(c[2]||'').replace(/[,，]/g,''));
+    if(!code)return;
+    if(isNaN(d)){if(rows.length||li>0&&!/代號|代碼|作業|工期/.test(line))errs.push('第'+(li+1)+'列：工期不是數字，已略過');return;}
+    var wv=parseFloat(String(c[4]||'').replace(/[,，$ ]/g,''));
+    rows.push({code:code,name:c[1]||code,d:Math.max(0,Math.round(d)),pred:c[3]||'',wRaw:isNaN(wv)?0:wv,line:li+1});
+  });
+  return{rows:rows,errs:errs};
+}
+
+/* 前置欄：A、B+3、CSS+2、DFF、E-1（逗號、頓號、分號分隔） */
+function pdmParsePred(s,idx){
+  var out=[],bad=[];
+  String(s||'').split(/[、,，;；\/\n]+/).forEach(function(tok){
+    tok=tok.replace(/\s+/g,'').replace(/＋/g,'+').replace(/[－—]/g,'-');
+    if(!tok)return;
+    if(idx[tok]!==undefined){out.push({p:idx[tok],type:'FS',lag:0});return;}
+    var m=/^(.+?)(FS|SS|FF|SF)?([+-]\d+(?:\.\d+)?)?$/i.exec(tok);
+    if(m&&idx[m[1]]!==undefined&&(m[2]||m[3])){
+      out.push({p:idx[m[1]],type:(m[2]||'FS').toUpperCase(),lag:m[3]?Math.round(parseFloat(m[3])):0});
+    }else bad.push(tok);
+  });
+  return{list:out,bad:bad};
+}
+
+/* 排程主程式 */
+function pdmSchedule(input){
+  var pr=pdmParseRows(input.text),rows=pr.rows,errs=pr.errs.slice(),warns=[];
+  if(!rows.length)return{errs:errs.concat(['沒有讀到任何作業。'])};
+  var start=pdmIsoToDate(input.start);
+  if(!start)return{errs:errs.concat(['請先填開工日期。'])};
+  var idx={};
+  rows.forEach(function(r,i){if(idx[r.code]!==undefined)errs.push('代號重複：'+r.code);idx[r.code]=i;});
+  rows.forEach(function(r,i){
+    var pp=pdmParsePred(r.pred,idx);r.preds=pp.list;r.succ=[];
+    pp.bad.forEach(function(b){errs.push(r.code+' 的前置「'+b+'」找不到對應代號');});
+    r.preds.forEach(function(q){if(q.p===i)errs.push(r.code+' 不能以自己為前置');});
+  });
+  if(errs.length)return{errs:errs};
+  rows.forEach(function(r,i){r.preds.forEach(function(q){rows[q.p].succ.push({s:i,rel:q});});});
+  /* 拓樸排序（同層依輸入順序） */
+  var indeg=rows.map(function(r){return r.preds.length;}),order=[],ready=[];
+  rows.forEach(function(r,i){if(!indeg[i])ready.push(i);});
+  while(ready.length){
+    ready.sort(function(a,b){return a-b;});
+    var i=ready.shift();order.push(i);
+    rows[i].succ.forEach(function(x){if(--indeg[x.s]===0)ready.push(x.s);});
+  }
+  if(order.length<rows.length){
+    var cyc=rows.filter(function(r,i){return indeg[i]>0;}).map(function(r){return r.code;});
+    return{errs:['前置關係形成迴圈：'+cyc.join('、')]};
+  }
+  var hol=pdmParseHol(input.hol);
+  var off={};if(input.unit==='wd'){if(input.sun)off[0]=1;if(input.sat)off[6]=1;}
+  var C=pdmCal(start,input.unit,off,hol.set);
+  /* 前進計算（單位＝工作天；日曆天模式時每天都是工作天） */
+  order.forEach(function(i){
+    var r=rows[i],es=0;
+    r.preds.forEach(function(q){
+      var A=rows[q.p],b;
+      if(q.type==='FS')b=A.EF+q.lag;
+      else if(q.type==='SS')b=A.ES+q.lag;
+      else if(q.type==='FF')b=A.EF+q.lag-r.d;
+      else b=A.ES+q.lag-r.d;
+      q.bound=b;if(b>es)es=b;
+    });
+    r.ES=Math.max(0,es);r.EF=r.ES+r.d;
+    r.preds.forEach(function(q){q.drv=(Math.max(0,q.bound)===r.ES);});
+  });
+  var T=rows.reduce(function(m,r){return Math.max(m,r.EF);},0);
+  /* 反算 */
+  rows.forEach(function(r){r.LF=T;});
+  order.slice().reverse().forEach(function(i){
+    var r=rows[i],lf=T;
+    r.succ.forEach(function(x){
+      var S=rows[x.s],q=x.rel,b;
+      if(q.type==='FS')b=S.LS-q.lag;
+      else if(q.type==='SS')b=S.LS-q.lag+r.d;
+      else if(q.type==='FF')b=S.LF-q.lag;
+      else b=S.LF-q.lag+r.d;
+      if(b<lf)lf=b;
+    });
+    r.LF=lf;r.LS=lf-r.d;r.TF=r.LS-r.ES;r.crit=r.TF<=0;
+  });
+  /* 比重：合計約 100 視為比重%，否則視為金額換算 */
+  var ws=rows.reduce(function(a,r){return a+r.wRaw;},0);
+  rows.forEach(function(r){r.w=ws>0?r.wRaw/ws*100:0;});
+  if(!(ws>0))warns.push('沒有填比重或金額：S 曲線會是 0，網圖照常可用。');
+  /* 日期與日曆天位置 */
+  rows.forEach(function(r){
+    r.c0=C.cal(r.ES);
+    r.c1=r.d>0?C.cal(r.EF-1)+1:r.c0;           /* 不含的結束位置（日曆天） */
+    r.startDate=pdmAdd(start,r.c0);
+    r.finishDate=r.d>0?pdmAdd(start,r.c1-1):r.startDate;
+  });
+  var calDays=T>0?C.cal(T-1)+1:0;
+  var finish=calDays>0?pdmAdd(start,calDays-1):start;
+  /* 要徑鏈（由最晚完成的作業沿驅動關係往回追） */
+  var chain=[],seen={},endI=0;
+  rows.forEach(function(r,i){if(r.EF>rows[endI].EF||(r.EF===rows[endI].EF&&r.crit&&!rows[endI].crit))endI=i;});
+  var cur=endI,g=0;
+  while(cur!=null&&!seen[cur]&&g++<500){
+    seen[cur]=1;chain.unshift(cur);
+    var nx=null;rows[cur].preds.forEach(function(q){if(nx==null&&q.drv&&rows[q.p].crit)nx=q.p;});
+    cur=nx;
+  }
+  return{rows:rows,order:order,T:T,calDays:calDays,start:start,finish:finish,C:C,hol:hol,off:off,
+         unit:input.unit,errs:[],warns:warns,chain:chain,input:input};
+}
+
+/* ── 轉成 ADM（從／到節點）── */
+function pdmToAdm(res){
+  var rows=res.rows,C=res.C,arcs=[],warn=[];
+  function endCal(A){return A.d>0?C.cal(A.EF-1)+1:C.cal(A.ES);}
+  function calEndOf(k){return k>0?C.cal(k-1)+1:0;}
+  rows.forEach(function(r,i){
+    arcs.push({u:'S'+i,v:'E'+i,d:r.c1-r.c0,w:r.w,n:(r.code+' '+r.name).slice(0,28),k:'act'});
+  });
+  rows.forEach(function(B,j){
+    B.preds.forEach(function(q){
+      var A=rows[q.p],u,v,lc;
+      if(q.type==='FS'){u='E'+q.p;v='S'+j;lc=C.cal(Math.max(0,A.EF+q.lag))-endCal(A);}
+      else if(q.type==='SS'){u='S'+q.p;v='S'+j;lc=C.cal(Math.max(0,A.ES+q.lag))-C.cal(A.ES);}
+      else if(q.type==='FF'){u='E'+q.p;v='E'+j;lc=calEndOf(Math.max(0,A.EF+q.lag))-endCal(A);}
+      else{u='S'+q.p;v='E'+j;lc=calEndOf(Math.max(0,A.ES+q.lag))-C.cal(A.ES);}
+      if(lc<0){warn.push(A.code+'→'+B.code+' 的負間隔在 ADM 圖以 0 表示');lc=0;}
+      var wdU=res.unit==='wd',lab;
+      if(lc<=0)lab='虛作業';
+      else if(q.lag>0)lab='間隔'+q.lag+(wdU?'工作天':'天')+(wdU&&lc!==q.lag?'（含休假共'+lc+'天）':'');
+      else lab='休假'+lc+'天';
+      arcs.push({u:u,v:v,d:lc,w:0,n:lab,k:lc>0?'lag':'dummy'});
+    });
+  });
+  /* 單一起點、單一終點 */
+  var hasIn={},hasOut={};arcs.forEach(function(a){hasIn[a.v]=1;hasOut[a.u]=1;});
+  var c0=C.cal(0);
+  rows.forEach(function(r,i){
+    if(!hasIn['S'+i])arcs.push({u:'ORG',v:'S'+i,d:0,w:0,n:'虛作業',k:'dummy'});
+    if(!hasOut['E'+i])arcs.push({u:'E'+i,v:'END',d:0,w:0,n:'虛作業',k:'dummy'});
+  });
+  if(c0>0)arcs.push({u:'ORG0',v:'ORG',d:c0,w:0,n:'開工至首個工作天',k:'lag'});
+  /* 縮併虛作業：u 只有這一條出線，或 v 只有這一條入線 */
+  function deg(){
+    var o={},n={};arcs.forEach(function(a){o[a.u]=(o[a.u]||0)+1;n[a.v]=(n[a.v]||0)+1;});return{o:o,n:n};
+  }
+  var guard=0,changed=true;
+  while(changed&&guard++<2000){
+    changed=false;
+    var seen={};
+    arcs=arcs.filter(function(a){
+      if(a.k!=='dummy')return true;
+      if(a.u===a.v)return false;
+      var key=a.u+'>'+a.v;if(seen[key])return false;seen[key]=1;return true;
+    });
+    var D=deg();
+    for(var x=0;x<arcs.length;x++){
+      var a=arcs[x];if(a.k!=='dummy')continue;
+      var from,to;
+      if(D.n[a.v]===1){from=a.v;to=a.u;}
+      else if(D.o[a.u]===1){from=a.u;to=a.v;}
+      else continue;
+      /* 不可讓同一作業的起訖變成同一節點 */
+      var bad=arcs.some(function(b){return b!==a&&b.k!=='dummy'&&((b.u===from&&b.v===to)||(b.u===to&&b.v===from));});
+      if(bad)continue;
+      arcs.splice(x,1);
+      arcs.forEach(function(b){if(b.u===from)b.u=to;if(b.v===from)b.v=to;});
+      changed=true;break;
+    }
+  }
+  /* 節點時間 → 依時間排序編號 1,2,3… */
+  var nodes={};arcs.forEach(function(a){nodes[a.u]=nodes[a.u]||0;nodes[a.v]=nodes[a.v]||0;});
+  var ch=true,it=0;
+  while(ch&&it++<2000){ch=false;arcs.forEach(function(a){var t=nodes[a.u]+a.d;if(t>nodes[a.v]){nodes[a.v]=t;ch=true;}});}
+  var pos={},keys=Object.keys(nodes);
+  /* 同時間的節點依拓樸順序 */
+  var ind={};keys.forEach(function(k){ind[k]=0;});arcs.forEach(function(a){ind[a.v]++;});
+  var q=keys.filter(function(k){return !ind[k];}),topo=[];
+  while(q.length){var k=q.shift();topo.push(k);arcs.forEach(function(a){if(a.u===k&&--ind[a.v]===0)q.push(a.v);});}
+  topo.forEach(function(k,i){pos[k]=i;});
+  keys.sort(function(a,b){return nodes[a]-nodes[b]||pos[a]-pos[b];});
+  var num={};keys.forEach(function(k,i){num[k]=i+1;});
+  var out=arcs.map(function(a){return{f:num[a.u],t:num[a.v],d:a.d,w:+(a.w||0).toFixed(3),n:a.n};});
+  out.sort(function(a,b){return a.f-b.f||a.t-b.t;});
+  return{acts:out,warn:warn,nodes:keys.length,T:nodes[keys[keys.length-1]]};
+}
+
+/* ── 時標網圖（SVG）── */
+function pdmSvg(res){
+  var rows=res.rows,n=rows.length,LW=230,RH=24,TOP=46;
+  var total=Math.max(res.calDays,1);
+  var box=pdmEl('pdm-net'),avail=Math.max(320,(box&&box.clientWidth?box.clientWidth:900)-LW-70);
+  var px=Math.max(3,Math.min(16,avail/total));
+  var W=Math.round(LW+total*px+70),H=TOP+n*RH+34;
+  function X(c){return LW+c*px;}
+  var o=[];
+  o.push('<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'" font-family="Noto Sans TC,Arial,sans-serif" font-size="11.5">');
+  o.push('<defs><marker id="pdmA" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#777"/></marker>'+
+         '<marker id="pdmAr" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#c00"/></marker></defs>');
+  /* 假日底色（只畫使用者列的假日） */
+  for(var c=0;c<total;c++){
+    var d=pdmAdd(res.start,c);
+    if(res.hol.set[pdmIso(d)])o.push('<rect x="'+X(c)+'" y="'+(TOP-6)+'" width="'+px+'" height="'+(n*RH+8)+'" fill="#f6dccd" opacity=".75"/>');
+  }
+  /* 月份與週格線 */
+  var showWeek=total<=120;
+  for(c=0;c<=total;c++){
+    var dd=pdmAdd(res.start,c);
+    if(dd.getUTCDate()===1||c===0){
+      o.push('<line x1="'+X(c)+'" y1="'+(TOP-20)+'" x2="'+X(c)+'" y2="'+(TOP+n*RH)+'" stroke="#c9c2b0"/>');
+      o.push('<text x="'+(X(c)+3)+'" y="'+(TOP-24)+'" fill="#555" font-weight="700">'+(c===0?pdmShow(dd):(dd.getUTCMonth()+1)+'月')+'</text>');
+    }else if(showWeek&&dd.getUTCDay()===1){
+      o.push('<line x1="'+X(c)+'" y1="'+(TOP-8)+'" x2="'+X(c)+'" y2="'+(TOP+n*RH)+'" stroke="#ece7da"/>');
+      o.push('<text x="'+(X(c)+2)+'" y="'+(TOP-10)+'" fill="#999" font-size="9.5">'+pdmShort(dd)+'</text>');
+    }
+  }
+  var y={};
+  rows.forEach(function(r,i){
+    y[i]=TOP+i*RH+RH/2;
+    if(i%2)o.push('<rect x="0" y="'+(TOP+i*RH)+'" width="'+W+'" height="'+RH+'" fill="#000" opacity=".025"/>');
+    var lab=(r.code+' '+r.name);if(lab.length>18)lab=lab.slice(0,18)+'…';
+    o.push('<text x="6" y="'+(y[i]+4)+'"'+(r.crit?' fill="#a00" font-weight="700"':'')+'>'+pdmEsc(lab)+'</text>');
+  });
+  /* 關係線 */
+  rows.forEach(function(B,j){
+    B.preds.forEach(function(q){
+      var A=rows[q.p],fromEnd=(q.type==='FS'||q.type==='FF'),toEnd=(q.type==='FF'||q.type==='SF');
+      var x1=fromEnd?X(A.c1):X(A.c0),x2=toEnd?X(B.c1):X(B.c0),y1=y[q.p],y2=y[j];
+      var red=A.crit&&B.crit&&q.drv;
+      var mid=Math.max(x1+4,Math.min(x2-6,x1+10));
+      if(toEnd)mid=Math.max(x1,x2)+8;
+      var dpath='M'+x1+','+y1+' L'+mid+','+y1+' L'+mid+','+y2+' L'+x2+','+y2;
+      o.push('<path d="'+dpath+'" fill="none" stroke="'+(red?'#c00':'#9a9a9a')+'" stroke-width="'+(red?1.6:1)+'"'+(q.drv?'':' stroke-dasharray="3,2"')+' marker-end="url(#'+(red?'pdmAr':'pdmA')+')"/>');
+    });
+  });
+  /* 作業桿 */
+  rows.forEach(function(r,i){
+    var x0=X(r.c0),w=Math.max(r.d>0?2:0,(r.c1-r.c0)*px);
+    if(r.d===0){
+      o.push('<path d="M'+x0+','+(y[i]-7)+' l7,7 l-7,7 l-7,-7 z" fill="'+(r.crit?'#c00':'#2255aa')+'"/>');
+    }else{
+      o.push('<rect x="'+x0+'" y="'+(y[i]-7)+'" width="'+w+'" height="14" rx="3" fill="'+(r.crit?'#c0392b':'#5b8fd0')+'"/>');
+    }
+    var t=pdmShort(r.finishDate)+(r.crit?'':'　浮時 '+r.TF);
+    o.push('<text x="'+(x0+w+5)+'" y="'+(y[i]+4)+'" font-size="10" fill="#555">'+pdmEsc(t)+'</text>');
+  });
+  o.push('<text x="6" y="'+(H-10)+'" font-size="10.5" fill="#666">紅＝要徑（浮時 0）　藍＝非要徑　實線＝控制開始日的關係　虛線＝非控制關係　淡橘底＝假日　浮時單位：'+(res.unit==='wd'?'工作天':'日曆天')+'</text>');
+  o.push('</svg>');
+  return o.join('');
+}
+
+/* ── 介面 ── */
+function pdmGetInput(){
+  return{
+    text:pdmEl('pdm-ta').value,
+    start:pdmEl('pdm-start').value,
+    unit:pdmEl('pdm-unit').value,
+    sun:pdmEl('pdm-sun').checked,sat:pdmEl('pdm-sat').checked,
+    hol:pdmEl('pdm-hol').value
+  };
+}
+function pdmSetInput(v){
+  if(!v||typeof v!=='object')return;
+  if(typeof v.text==='string')pdmEl('pdm-ta').value=v.text;
+  if(typeof v.start==='string')pdmEl('pdm-start').value=v.start;
+  if(v.unit==='wd'||v.unit==='cd')pdmEl('pdm-unit').value=v.unit;
+  pdmEl('pdm-sun').checked=v.sun!==false;
+  pdmEl('pdm-sat').checked=!!v.sat;
+  if(typeof v.hol==='string')pdmEl('pdm-hol').value=v.hol;
+  pdmUnitChange();
+}
+function pdmStore(){try{localStorage.setItem(PDM_KEY,JSON.stringify(pdmGetInput()));}catch(e){}}
+function pdmUnitChange(){
+  var wd=pdmEl('pdm-unit').value==='wd';
+  pdmEl('pdm-wdopt').style.opacity=wd?1:.45;
+  pdmEl('pdm-sun').disabled=!wd;pdmEl('pdm-sat').disabled=!wd;
+}
+function openPdm(){
+  var m=pdmEl('pdm-modal');
+  if(!pdmEl('pdm-ta').value.trim()){
+    var saved=null;try{saved=JSON.parse(localStorage.getItem(PDM_KEY)||'null');}catch(e){}
+    if(saved&&saved.text)pdmSetInput(saved);else pdmLoadExample(true);
+  }
+  if(!pdmEl('pdm-start').value){
+    var sd=pdmEl('start-date')&&pdmEl('start-date').value;
+    pdmEl('pdm-start').value=sd||pdmIso(new Date(Date.UTC(new Date().getFullYear(),new Date().getMonth(),new Date().getDate())));
+  }
+  pdmRenderVersions();
+  m.classList.add('show');
+  pdmRun();
+}
+function closePdm(){pdmEl('pdm-modal').classList.remove('show');}
+function pdmLoadExample(silent){
+  if(!silent&&pdmEl('pdm-ta').value.trim()&&!confirm('用範例取代目前的作業表？'))return;
+  pdmEl('pdm-ta').value=PDM_EXAMPLE;
+  pdmEl('pdm-start').value='2027-01-11';
+  pdmEl('pdm-unit').value='wd';pdmEl('pdm-sun').checked=true;pdmEl('pdm-sat').checked=false;
+  pdmEl('pdm-hol').value=PDM_EXAMPLE_HOL;
+  pdmUnitChange();
+  if(!silent)pdmRun();
+}
+function pdmRun(){
+  var inp=pdmGetInput();pdmStore();
+  var res=pdmSchedule(inp),msg=pdmEl('pdm-msg');
+  if(res.errs&&res.errs.length){
+    pdmLast=null;
+    msg.innerHTML='<b>請修正：</b><br>'+res.errs.map(pdmEsc).join('<br>');
+    pdmEl('pdm-sum').innerHTML='';pdmEl('pdm-net').innerHTML='';pdmEl('pdm-tbl').innerHTML='';pdmEl('pdm-cmp').innerHTML='';
+    return;
+  }
+  pdmLast=res;
+  msg.innerHTML=res.warns.map(pdmEsc).join('<br>');
+  var r=res.rows,unitTxt=res.unit==='wd'?'工作天':'日曆天';
+  var path=res.chain.map(function(i){return r[i].code;}).join(' → ');
+  pdmEl('pdm-sum').innerHTML=
+    '<div class="pdm-k"><span>開工</span><b>'+pdmShow(res.start)+'</b></div>'+
+    '<div class="pdm-k"><span>完工</span><b>'+pdmShow(res.finish)+'</b></div>'+
+    '<div class="pdm-k"><span>總工期</span><b>'+res.calDays+' 日曆天</b>'+(res.unit==='wd'?'<em>（'+res.T+' 工作天）</em>':'')+'</div>'+
+    '<div class="pdm-k pdm-path"><span>要徑</span><b>'+pdmEsc(path)+'</b></div>';
+  pdmEl('pdm-net').innerHTML=pdmSvg(res);
+  var h='<table class="pdm-t"><thead><tr><th>代號</th><th>作業名稱</th><th>工期</th><th>前置</th><th>開始</th><th>完成</th><th>浮時</th><th>比重%</th></tr></thead><tbody>';
+  r.forEach(function(x){
+    h+='<tr'+(x.crit?' class="crit"':'')+'><td>'+pdmEsc(x.code)+'</td><td>'+pdmEsc(x.name)+'</td><td>'+x.d+'</td><td>'+pdmEsc(x.pred)+'</td><td>'+
+      pdmShow(x.startDate)+'（'+PDM_WD[x.startDate.getUTCDay()]+'）</td><td>'+pdmShow(x.finishDate)+'（'+PDM_WD[x.finishDate.getUTCDay()]+'）</td><td>'+(x.crit?'<b>要徑</b>':x.TF)+'</td><td>'+x.w.toFixed(2)+'</td></tr>';
+  });
+  h+='</tbody></table><div class="pdm-note">工期與浮時單位：'+unitTxt+'。工期 0 為里程碑。</div>';
+  pdmEl('pdm-tbl').innerHTML=h;
+  pdmEl('pdm-cmp').innerHTML='';
+}
+
+/* 載入下方 ADM 網圖 */
+function pdmLoadAdm(){
+  if(!pdmLast){pdmRun();if(!pdmLast)return;}
+  if(acts.length&&!confirm('會用前置關係表產生的網圖，取代目前的「作業清單」（從／到節點）。確定？'))return;
+  var a=pdmToAdm(pdmLast);
+  acts=a.acts;
+  var sd=pdmEl('start-date');if(sd){sd.value=pdmIso(pdmLast.start);try{localStorage.setItem('jrh_adm_start-date',sd.value);}catch(e){}}
+  nm={};_chain=[];
+  renderActs();calculate();
+  closePdm();
+  var nw=pdmEl('net-warn');
+  if(nw)nw.innerHTML=(nw.innerHTML?nw.innerHTML+'<br>':'')+'<span style="color:#1a6e35">✔ 已由前置關係表產生 ADM：'+a.nodes+' 個節點、'+acts.length+' 條箭線，總工期 '+pdmLast.calDays+' 日曆天'+(a.warn.length?'；'+pdmEsc(a.warn.join('；')):'')+'</span>';
+}
+
+/* 匯出 */
+function pdmCsv(){
+  if(!pdmLast)return;
+  var L=[['代號','作業名稱','工期','前置','開始','完成','總浮時','要徑','比重%']];
+  pdmLast.rows.forEach(function(x){L.push([x.code,x.name,x.d,x.pred,pdmIso(x.startDate),pdmIso(x.finishDate),x.TF,x.crit?'是':'',x.w.toFixed(3)]);});
+  var csv='\ufeff'+L.map(function(r){return r.map(function(v){v=String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}).join(',');}).join('\r\n');
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  a.download='排程結果_'+pdmIso(new Date())+'.csv';document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);
+}
+function pdmCopyAdm(){
+  if(!pdmLast)return;
+  var a=pdmToAdm(pdmLast);
+  var t='從\t到\t天數\t比重%\t作業名稱\n'+a.acts.map(function(x){return[x.f,x.t,x.d,x.w,x.n].join('\t');}).join('\n');
+  function done(){pdmEl('pdm-msg').innerHTML='<span style="color:#1a6e35">✔ 已複製 ADM 從到表（'+a.acts.length+' 條箭線），可貼到 Excel。</span>';}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,function(){pdmFallbackCopy(t);done();});
+  else{pdmFallbackCopy(t);done();}
+}
+function pdmFallbackCopy(t){var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');}catch(e){}ta.remove();}
+
+/* 版本：每次送審或改排程前存一版，之後可比較 */
+function pdmVersions(){try{var v=JSON.parse(localStorage.getItem(PDM_VER_KEY)||'[]');return Array.isArray(v)?v:[];}catch(e){return[];}}
+function pdmRenderVersions(){
+  var sel=pdmEl('pdm-vsel');if(!sel)return;
+  var v=pdmVersions();
+  sel.innerHTML=v.length?v.map(function(x,i){return'<option value="'+i+'">'+pdmEsc(x.name)+'（'+pdmEsc(x.at.slice(0,10))+'）</option>';}).join(''):'<option value="">（尚無版本）</option>';
+}
+function pdmSaveVersion(){
+  if(!pdmLast){pdmRun();if(!pdmLast)return;}
+  var name=(pdmEl('pdm-vname').value||'').trim()||('版本 '+(pdmVersions().length+1));
+  var snap={name:name.slice(0,40),at:new Date().toISOString(),input:pdmLast.input,finish:pdmIso(pdmLast.finish),calDays:pdmLast.calDays,
+    rows:pdmLast.rows.map(function(x){return{c:x.code,n:x.name,s:pdmIso(x.startDate),f:pdmIso(x.finishDate),k:x.crit?1:0};})};
+  var v=pdmVersions();v.unshift(snap);if(v.length>30)v.length=30;
+  try{localStorage.setItem(PDM_VER_KEY,JSON.stringify(v));}catch(e){}
+  pdmEl('pdm-vname').value='';pdmRenderVersions();
+  pdmEl('pdm-msg').innerHTML='<span style="color:#1a6e35">✔ 已存成版本「'+pdmEsc(snap.name)+'」（存在這台電腦的瀏覽器）。</span>';
+}
+function pdmDelVersion(){
+  var v=pdmVersions(),i=+pdmEl('pdm-vsel').value;if(!v[i])return;
+  if(!confirm('刪除版本「'+v[i].name+'」？'))return;
+  v.splice(i,1);try{localStorage.setItem(PDM_VER_KEY,JSON.stringify(v));}catch(e){}pdmRenderVersions();pdmEl('pdm-cmp').innerHTML='';
+}
+function pdmLoadVersion(){
+  var v=pdmVersions(),i=+pdmEl('pdm-vsel').value;if(!v[i])return;
+  if(!confirm('把「'+v[i].name+'」的作業表載回編輯區？目前的內容會被取代。'))return;
+  pdmSetInput(v[i].input);pdmRun();
+}
+function pdmDiffDays(a,b){var x=pdmIsoToDate(a),y=pdmIsoToDate(b);return Math.round((y-x)/86400000);}
+function pdmCompare(){
+  var v=pdmVersions(),i=+pdmEl('pdm-vsel').value,old=v[i];
+  if(!old){pdmEl('pdm-cmp').innerHTML='<div class="pdm-note">請先存一個版本，修改作業表後再比較。</div>';return;}
+  if(!pdmLast){pdmRun();if(!pdmLast)return;}
+  var om={};old.rows.forEach(function(x){om[x.c]=x;});
+  var nmp={};pdmLast.rows.forEach(function(x){nmp[x.code]=x;});
+  var dFin=pdmDiffDays(old.finish,pdmIso(pdmLast.finish));
+  var h='<div class="pdm-cmp-h">與「'+pdmEsc(old.name)+'」比較：完工日 '+pdmShow(pdmIsoToDate(old.finish))+' → <b>'+pdmShow(pdmLast.finish)+'</b>（'+(dFin>0?'延後 '+dFin:dFin<0?'提前 '+(-dFin):'不變')+(dFin?' 日曆天':'')+'）</div>';
+  var lines=[];
+  pdmLast.rows.forEach(function(x){
+    var o=om[x.code];
+    if(!o){lines.push('<tr class="add"><td>'+pdmEsc(x.code)+'</td><td>'+pdmEsc(x.name)+'</td><td colspan="2">新增作業</td><td>'+(x.crit?'在要徑上':'')+'</td></tr>');return;}
+    var ds=pdmDiffDays(o.s,pdmIso(x.startDate)),df=pdmDiffDays(o.f,pdmIso(x.finishDate));
+    var kc=(o.k?1:0)!==(x.crit?1:0)?(x.crit?'變成要徑':'離開要徑'):'';
+    if(ds||df||kc)lines.push('<tr><td>'+pdmEsc(x.code)+'</td><td>'+pdmEsc(x.name)+'</td><td>'+pdmShort(pdmIsoToDate(o.s))+' → '+pdmShort(x.startDate)+(ds?'（'+(ds>0?'+':'')+ds+'）':'')+'</td><td>'+pdmShort(pdmIsoToDate(o.f))+' → '+pdmShort(x.finishDate)+(df?'（'+(df>0?'+':'')+df+'）':'')+'</td><td>'+kc+'</td></tr>');
+  });
+  old.rows.forEach(function(o){if(!nmp[o.c])lines.push('<tr class="del"><td>'+pdmEsc(o.c)+'</td><td>'+pdmEsc(o.n)+'</td><td colspan="2">已刪除</td><td></td></tr>');});
+  h+=lines.length?'<table class="pdm-t"><thead><tr><th>代號</th><th>作業</th><th>開始（差幾天）</th><th>完成（差幾天）</th><th>要徑</th></tr></thead><tbody>'+lines.join('')+'</tbody></table>':'<div class="pdm-note">所有作業的日期與要徑都沒有變。</div>';
+  pdmEl('pdm-cmp').innerHTML=h;
+}
+(function(){
+  var t=null;
+  ['pdm-ta','pdm-hol','pdm-start','pdm-unit','pdm-sun','pdm-sat'].forEach(function(id){
+    var el=pdmEl(id);if(!el)return;
+    el.addEventListener(el.tagName==='TEXTAREA'?'input':'change',function(){
+      clearTimeout(t);t=setTimeout(function(){if(pdmEl('pdm-modal').classList.contains('show'))pdmRun();},450);
+    });
+  });
+  window.addEventListener('resize',function(){if(pdmLast&&pdmEl('pdm-modal').classList.contains('show'))pdmEl('pdm-net').innerHTML=pdmSvg(pdmLast);});
+})();
 
 /* ════════════════════════════════════════════════════════
    INIT
